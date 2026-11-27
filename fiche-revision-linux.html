@@ -3343,27 +3343,72 @@ const commands = [
   {
     "name": "date",
     "category": "Système",
-    "description": "Affiche ou formate la date et l'heure.",
+    "description": "Affiche, formate ou calcule la date et l'heure système.",
     "options": [
       [
         "+FORMAT",
-        "Choisit le format d'affichage, par exemple +%F."
+        "Formate la sortie (ex: +%F pour AAAA-MM-JJ, +%T pour HH:MM:SS)."
+      ],
+      [
+        "+%s",
+        "Nombre de secondes écoulées depuis le 01/01/1970 UTC (timestamp Unix)."
+      ],
+      [
+        "+%Y, +%m, +%d",
+        "Année sur 4 chiffres (%Y), mois 01-12 (%m), jour du mois 01-31 (%d)."
+      ],
+      [
+        "+%H, +%M, +%S",
+        "Heure 00-23 (%H), minutes 00-59 (%M), secondes 00-59 (%S)."
+      ],
+      [
+        "-d \"CHAÎNE\"",
+        "Calcule et affiche la date décrite par une chaîne (ex: 'yesterday', '2 days ago', '+1 week')."
+      ],
+      [
+        "-d \"@TIMESTAMP\"",
+        "Convertit un timestamp Unix en date et heure lisibles."
+      ],
+      [
+        "-u",
+        "Affiche ou calcule la date en temps universel coordonné (UTC / GMT)."
+      ],
+      [
+        "-r FICHIER",
+        "Affiche la date de dernière modification d'un fichier."
       ]
     ],
     "examples": [
       [
-        "date",
-        "Affiche la date et l'heure actuelles."
-      ],
-      [
         "date +%F",
-        "Affiche la date au format AAAA-MM-JJ."
+        "Affiche la date courante au format ISO AAAA-MM-JJ (ex: 2026-11-27)."
       ],
       [
-        "date +%H:%M:%S",
-        "Affiche l'heure seule."
+        "date +%T",
+        "Affiche l'heure courante au format HH:MM:SS."
+      ],
+      [
+        "date +\"%Y-%m-%d_%H-%M-%S\"",
+        "Format standard pour horodater un fichier de log ou de sauvegarde."
+      ],
+      [
+        "date +%s",
+        "Récupère le timestamp Unix actuel pour mesurer la durée d'un script."
+      ],
+      [
+        "date -d \"yesterday\" +%F",
+        "Affiche la date d'hier au format AAAA-MM-JJ."
+      ],
+      [
+        "date -d \"@1700000000\"",
+        "Convertit le timestamp 1700000000 en date lisible."
+      ],
+      [
+        "date -r /var/log/syslog",
+        "Consulte l'horodatage de modification du fichier /var/log/syslog."
       ]
-    ]
+    ],
+    "tip": "Idéal pour nommer automatiquement les sauvegardes : tar -czf \"backup_$(date +%F).tar.gz\" /rep. Pour mesurer le temps d'exécution d'un script : t_debut=$(date +%s); ...; t_fin=$(date +%s); echo \"Durée: $((t_fin - t_debut))s\"."
   },
   {
     "name": "uname",
@@ -4003,6 +4048,26 @@ const commands = [
             "-L ou -h",
             "Existe ET est un lien symbolique",
             "[[ -L \"/tmp/lien\" ]]"
+          ],
+          [
+            "-r",
+            "Existe ET accessible en lecture (Read)",
+            "[[ -r \"/etc/shadow\" ]]"
+          ],
+          [
+            "-w",
+            "Existe ET accessible en écriture (Write)",
+            "[[ -w \"/var/log/app.log\" ]]"
+          ],
+          [
+            "-x",
+            "Existe ET exécutable (ou traversable pour un dossier)",
+            "[[ -x \"/usr/bin/bash\" ]]"
+          ],
+          [
+            "-s",
+            "Existe ET taille supérieure à 0 (fichier non vide)",
+            "[[ -s \"fichier.txt\" ]]"
           ]
         ]
       },
@@ -4038,7 +4103,20 @@ const commands = [
       }
     ],
     "options": [],
-    "examples": []
+    "examples": [
+      [
+        "[[ -f \"$fichier\" && -r \"$fichier\" ]]",
+        "Vérifie que la cible est un fichier ordinaire et qu'on a le droit de lecture."
+      ],
+      [
+        "[[ -d \"$rep\" && -r \"$rep\" && -x \"$rep\" ]]",
+        "Vérifie qu'un répertoire existe, est lisible et peut être traversé."
+      ],
+      [
+        "[[ \"$reponse\" == \"oui\" || \"$reponse\" == \"o\" ]]",
+        "Test logique avec OU sur une chaîne de caractères."
+      ]
+    ]
   },
   {
     "name": "Scripts Bash : Conditionnelles (if)",
@@ -4080,15 +4158,116 @@ const commands = [
   {
     "name": "Modèle de script standard",
     "category": "Shell",
-    "description": "Structure propre et bonnes pratiques pour démarrer un script (en-tête, métadonnées, paramètres).",
-    "options": [],
-    "examples": [
+    "description": "Structure propre, bonnes pratiques et squelette complet pour démarrer un script robuste (en-tête, fonction usage, constantes, vérifications).",
+    "options": [
       [
-        "#!/bin/bash\n# INFORMATIONS SUR SCRIPT\n## Nom du script : *.sh\n## Résumé : ce script sert à blablablablablabla\n## Commande générique ou d'usage : *.sh <debut|fin> <nblignes> <fichier> <autres>\n\n# METADONNEES\n## Auteur : Paul\n## Date de création : 7/01/2024\n## Version du script : Version X\n\n# PARAMETRES\n\n# CONSTANTES\n\n# VARIABLES\n\n# CODES ERREURS\n\n# MESSAGES\n\n# FONCTIONS\n\n# PRINCIPAL\n## VERIFICATIONS\n\n## INSTRUCTIONS\n\n## EXECUTION",
-        "Modèle de base exact à copier-coller."
+        "usage()",
+        "Fonction standard affichant la syntaxe sur stderr (>&2) et quittant avec un code d'erreur."
+      ],
+      [
+        "ERR_*",
+        "Constantes de codes de retour personnalisés (1, 2, 3...) pour identifier la cause exacte d'échec."
       ]
     ],
-    "tip": "Le shebang (#!/bin/bash ou #!/usr/bin/env bash) est essentiel pour indiquer au système quel interpréteur utiliser."
+    "examples": [
+      [
+        "#!/bin/bash\n# INFORMATIONS SUR SCRIPT\n## Nom du script : traitement.sh\n## Résumé : Traite un fichier avec vérification des arguments\n## Commande générique : ./traitement.sh <fichier_source> <entier_limite>\n\n# METADONNEES\n## Auteur : Paul\n## Date de création : 2026-11-27\n## Version : 1.0\n\n# CODES ERREURS\nERR_USAGE=1\nERR_FICHIER=2\nERR_ENTIER=3\n\n# CONSTANTES\n\n# VARIABLES\nFICHIER=\"\"\nLIMITE=0\n\n# FONCTIONS\nusage() {\n    echo \"Usage: $0 <fichier_source> <entier_limite>\" >&2\n    echo \"Exemple: $0 donnees.csv 50\" >&2\n    exit \"$ERR_USAGE\"\n}\n\n# PRINCIPAL\n## VERIFICATIONS\n# 1. Vérification du nombre de paramètres (exactement 2)\nif [[ $# -ne 2 ]]\nthen\n    echo \"Erreur : exactement 2 paramètres attendus ($# fournis).\" >&2\n    usage\nfi\n\nFICHIER=\"$1\"\nLIMITE=\"$2\"\n\n# 2. Vérification fichier ordinaire et lecture\nif [[ ! -f \"$FICHIER\" || ! -r \"$FICHIER\" ]]\nthen\n    echo \"Erreur : '$FICHIER' n'est pas un fichier ordinaire lisible.\" >&2\n    exit \"$ERR_FICHIER\"\nfi\n\n# 3. Vérification entier (positif ou négatif)\nif [[ ! \"$LIMITE\" =~ ^-?[0-9]+$ ]]\nthen\n    echo \"Erreur : '$LIMITE' n'est pas un entier valide.\" >&2\n    exit \"$ERR_ENTIER\"\nfi\n\n## INSTRUCTIONS / EXECUTION\necho \"Validation réussie. Traitement de '$FICHIER' (limite : $LIMITE)...\"",
+        "Squelette complet prêt à l'emploi intégrant la fonction usage, les codes d'erreur et les vérifications."
+      ]
+    ],
+    "tip": "Le shebang (#!/bin/bash) est obligatoire sur la toute première ligne. La fonction usage() redirigée vers >&2 avec un exit 1 est le standard professionnel sous Linux."
+  },
+  {
+    "name": "Scripts Bash : Fonctions",
+    "category": "Shell",
+    "description": "Déclaration, passage d'arguments ($1, $2...), portée locale des variables et valeurs de retour (return vs echo).",
+    "options": [
+      [
+        "nom_fonction() {\n    instructions\n}",
+        "Syntaxe standard POSIX/Bash pour déclarer une fonction."
+      ],
+      [
+        "local variable=\"valeur\"",
+        "Déclare une variable locale visible uniquement à l'intérieur de la fonction."
+      ],
+      [
+        "return N",
+        "Termine la fonction et renvoie un code de statut numérique N (0-255, testable via $?)."
+      ],
+      [
+        "echo \"résultat\"",
+        "Méthode standard pour renvoyer une valeur texte ou calculée (capturable via $(nom_fonction))."
+      ],
+      [
+        "$1, $2, $#...",
+        "Dans une fonction, $1, $2... représentent les arguments de la fonction (et non ceux du script)."
+      ]
+    ],
+    "examples": [
+      [
+        "additionner() {\n    local a=\"$1\"\n    local b=\"$2\"\n    echo $((a + b))\n}\n\nresultat=$(additionner 10 25)\necho \"Somme: $resultat\"",
+        "Fonction avec variables locales renvoyant un calcul capturé dans une variable."
+      ],
+      [
+        "usage() {\n    echo \"Usage: $0 <fichier> <nombre>\" >&2\n    echo \"Exemple: $0 data.csv 100\" >&2\n    exit 1\n}",
+        "Fonction usage affichant l'aide sur la sortie d'erreur stderr (>&2) et quittant le script."
+      ],
+      [
+        "fichier_valide() {\n    local f=\"$1\"\n    if [[ -f \"$f\" && -r \"$f\" ]]\n    then\n        return 0\n    else\n        return 1\n    fi\n}\n\nif fichier_valide \"$1\"\nthen\n    echo \"Fichier prêt\"\nfi",
+        "Fonction de test renvoyant un code retour de statut (0 = succès, 1 = échec)."
+      ]
+    ],
+    "tip": "Dans une fonction, $1, $2, $# se réfèrent aux paramètres passés à CETTE fonction, pas à ceux du script. Pour passer tous les arguments du script à une fonction, appelez-la avec : ma_fonction \"$@\"."
+  },
+  {
+    "name": "Scripts Bash : Vérifications et validation d'arguments",
+    "category": "Shell",
+    "description": "Validation robuste des entrées de script : nombre d'arguments ($#), entiers par regex, fichiers ordinaires lisibles (-f, -r), répertoires traversables (-d, -x) et codes d'erreur.",
+    "options": [
+      [
+        "[[ $# -ne 2 ]]",
+        "Vérifie si le nombre d'arguments est différent de 2 (sinon message stderr et exit 1)."
+      ],
+      [
+        "[[ -f \"$f\" && -r \"$f\" ]]",
+        "Vérifie que la cible existe, est un fichier ordinaire ET accessible en lecture."
+      ],
+      [
+        "[[ -d \"$rep\" && -r \"$rep\" && -x \"$rep\" ]]",
+        "Vérifie que le répertoire existe, est accessible en lecture (lister) ET en exécution (traverser)."
+      ],
+      [
+        "[[ \"$val\" =~ ^-?[0-9]+$ ]]",
+        "Opérateur regex =~ pour vérifier que la valeur est un nombre entier (positif ou négatif)."
+      ],
+      [
+        ">&2",
+        "Redirige le message d'erreur vers la sortie d'erreur standard (stderr) plutôt que stdout."
+      ],
+      [
+        "exit N",
+        "Arrête immédiatement l'exécution du script avec le code d'erreur N (1, 2, 3...)."
+      ]
+    ],
+    "examples": [
+      [
+        "if [[ $# -ne 2 ]]\nthen\n    echo \"Erreur : exactement 2 paramètres attendus ($# fournis).\" >&2\n    usage\nfi",
+        "1. Vérification du nombre d'arguments : affiche l'erreur sur stderr et appelle la fonction usage."
+      ],
+      [
+        "fichier=\"$1\"\nif [[ ! -f \"$fichier\" || ! -r \"$fichier\" ]]\nthen\n    echo \"Erreur : '$fichier' n'est pas un fichier ordinaire accessible en lecture.\" >&2\n    exit 2\nfi",
+        "2. Vérification fichier : s'assure qu'il existe bien comme fichier ordinaire et qu'on a le droit de lecture."
+      ],
+      [
+        "rep=\"$1\"\nif [[ ! -d \"$rep\" || ! -r \"$rep\" || ! -x \"$rep\" ]]\nthen\n    echo \"Erreur : '$rep' n'est pas un répertoire accessible en lecture et traversable.\" >&2\n    exit 3\nfi",
+        "3. Vérification répertoire : droit r pour lister le contenu ET droit x pour le traverser (cd, sous-fichiers)."
+      ],
+      [
+        "nombre=\"$2\"\nif [[ ! \"$nombre\" =~ ^-?[0-9]+$ ]]\nthen\n    echo \"Erreur : '$nombre' n'est pas un entier valide.\" >&2\n    exit 4\nfi",
+        "4. Vérification entier : l'expression régulière ^-?[0-9]+$ valide les entiers positifs et négatifs."
+      ]
+    ],
+    "tip": "Pour un répertoire, le droit 'r' seul ne suffit pas : il permet de lister les noms de fichiers (ls), mais le droit 'x' est indispensable pour entrer dans le dossier et accéder à ses métadonnées. Il faut donc toujours tester -r ET -x pour un répertoire."
   },
   {
     "name": "crontab : Commandes et Environnement",
@@ -4459,7 +4638,9 @@ const commandKinds = {
   "Scripts Bash : Aiguillage (case ... in)": "syntaxe",
   "Scripts Bash : Boucle for": "syntaxe",
   "Scripts Bash : Boucle while et lecture de flux": "syntaxe",
-  "Crontab : Syntaxe et Planification": "syntaxe"
+  "Crontab : Syntaxe et Planification": "syntaxe",
+  "Scripts Bash : Fonctions": "syntaxe",
+  "Scripts Bash : Vérifications et validation d'arguments": "syntaxe"
 };
 const kindHints = {
   "interne": "Commande interne au shell : aide avec help nom, ou man bash.",
@@ -4805,9 +4986,17 @@ const searchAliases = {
     "compresser"
   ],
   "date": [
+    "date",
     "heure",
     "horodatage",
-    "formater date"
+    "timestamp",
+    "format",
+    "temps",
+    "iso",
+    "utc",
+    "%F",
+    "%s",
+    "duree"
   ],
   "uname": [
     "systeme",
@@ -4877,7 +5066,6 @@ const searchAliases = {
     "ps1",
     "personnaliser prompt"
   ],
-
   "basename": [
     "nom de fichier",
     "chemin",
@@ -4904,7 +5092,8 @@ const searchAliases = {
     "-z",
     "-n",
     "egal",
-    "superieur"
+    "superieur",
+    "-r"
   ],
   "Scripts Bash : Conditionnelles (if)": [
     "if",
@@ -4996,6 +5185,40 @@ const searchAliases = {
     "intervalle",
     "jours pairs",
     "impairs"
+  ],
+  "Scripts Bash : Fonctions": [
+    "fonction",
+    "fonctions",
+    "function",
+    "local",
+    "return",
+    "usage",
+    "arguments",
+    "portée",
+    "valeur retour"
+  ],
+  "Scripts Bash : Vérifications et validation d'arguments": [
+    "verification",
+    "validation",
+    "parametres",
+    "arguments",
+    "entier",
+    "int",
+    "regex",
+    "fichier ordinaire",
+    "repertoire",
+    "traversable",
+    "lisible",
+    "usage",
+    "code erreur",
+    "exit",
+    "stderr",
+    ">&2",
+    "-f",
+    "-d",
+    "-r",
+    "-x",
+    "=~"
   ]
 };
 
@@ -5101,7 +5324,7 @@ function highlightText(container, text, query) {
 
 // Coloration syntaxique pour Bash
 function tokenizeBash(code) {
-    const tokenRegex = /(#[^\n]*)|("[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*')|(\$\w+|\$\{[^}]+\}|\$[@#?$0-9])|(\b(?:for|in|do|done|while|until|if|then|elif|else|fi|case|esac|function|return|exit|break|continue)\b)|(\b(?:echo|read|cd|ls|grep|find|cat|chmod|chown|cp|mv|rm|mkdir|kill|ps|tar|sudo|sed|awk|sort|uniq|cut|tr|head|tail|wc|gzip|gunzip|bunzip2|date|whoami|uname|top|htop|apt|ping|ss|history|alias|env|export|set|jobs|fg|bg|nohup|sleep|nice|renice|locate|time|basename|crontab|touch|df|du|free|man|file|stat|ln)\b)|(;;|\|\||&&|<<|<|>>|>|\||\(\)|\{|\}|\[\[|\]\]|\[|\])|(\b\d+\b)/g;
+    const tokenRegex = /(#[^\n]*)|("[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*')|(\$\w+|\$\{[^}]+\}|\$[@#?$0-9])|(\b(?:for|in|do|done|while|until|if|then|elif|else|fi|case|esac|function|return|exit|break|continue|local)\b)|(\b(?:echo|read|cd|ls|grep|find|cat|chmod|chown|cp|mv|rm|mkdir|kill|ps|tar|sudo|sed|awk|sort|uniq|cut|tr|head|tail|wc|gzip|gunzip|bunzip2|date|whoami|uname|top|htop|apt|ping|ss|history|alias|env|export|set|jobs|fg|bg|nohup|sleep|nice|renice|locate|time|basename|crontab|touch|df|du|free|man|file|stat|ln)\b)|(;;|\|\||&&|<<|<|>>|>|=~|\||\(\)|\{|\}|\[\[|\]\]|\[|\])|(\b\d+\b)/g;
 
     let lastIdx = 0;
     const result = [];

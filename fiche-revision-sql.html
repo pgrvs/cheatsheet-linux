@@ -1082,19 +1082,19 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT * FROM employe;",
+        "SELECT *\nFROM employe;",
         "Affiche toutes les colonnes et toutes les lignes de la table employe."
       ],
       [
-        "SELECT nom, prenom, salaire FROM employe;",
+        "SELECT nom, prenom, salaire\nFROM employe;",
         "Affiche uniquement le nom, le prénom et le salaire."
       ],
       [
-        "SELECT nom AS \"Nom de famille\", salaire * 12 AS salaire_annuel FROM employe;",
+        "SELECT nom AS \"Nom de famille\",\n       salaire * 12 AS salaire_annuel\nFROM employe;",
         "Crée une colonne calculée et renomme l'en-tête."
       ],
       [
-        "SELECT DISTINCT departement_id FROM employe;",
+        "SELECT DISTINCT departement_id\nFROM employe;",
         "Liste chaque département présent sans aucun doublon."
       ]
     ],
@@ -1154,16 +1154,16 @@ const commands = [
     "options": [],
     "examples": [
       [
-        "SELECT nom, salaire FROM employe WHERE salaire >= 3000;",
-        "Employés gagnant au moins 3000."
+        "SELECT nom, salaire\nFROM employe\nWHERE salaire >= 3000;",
+        "Filtre les employés avec un salaire supérieur ou égal à 3000."
       ],
       [
-        "SELECT nom FROM employe WHERE departement_id IN (10, 20) AND manager_id IS NOT NULL;",
-        "Employés des départements 10 ou 20 ayant un manager."
+        "SELECT nom\nFROM employe\nWHERE departement_id IN (10, 20)\n  AND manager_id IS NOT NULL;",
+        "Combine les filtres : département 10 ou 20 et ayant un manager."
       ],
       [
-        "SELECT nom FROM employe WHERE nom LIKE 'M_r%';",
-        "Noms commençant par M, puis 1 caractère quelconque, puis r (ex: Martin, Morel)."
+        "SELECT nom\nFROM employe\nWHERE nom LIKE 'M_r%';",
+        "Trouve les noms commençant par M, une lettre quelconque, puis r."
       ]
     ],
     "warning": "Piège classique : on n'écrit JAMAIS `colonne = NULL` ni `colonne != NULL` (cela renvoie toujours inconnu). Utilisez obligatoirement `IS NULL` ou `IS NOT NULL`."
@@ -1196,20 +1196,20 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT nom, salaire FROM employe ORDER BY salaire DESC;",
+        "SELECT nom, salaire\nFROM employe\nORDER BY salaire DESC;",
         "Trie du plus gros salaire au plus petit."
       ],
       [
-        "SELECT nom, departement_id, salaire FROM employe ORDER BY departement_id ASC, salaire DESC;",
-        "Trie par département croissant, puis par salaire décroissant à l'intérieur de chaque département."
+        "SELECT nom, departement_id, salaire\nFROM employe\nORDER BY departement_id ASC,\n         salaire DESC;",
+        "Trie par département croissant, puis par salaire décroissant."
       ],
       [
-        "SELECT nom, salaire FROM employe ORDER BY salaire DESC LIMIT 5;",
-        "Affiche le top 5 des plus hauts salaires."
+        "SELECT nom, salaire\nFROM employe\nORDER BY salaire DESC\nLIMIT 5;",
+        "Affiche le top 5 des plus gros salaires."
       ],
       [
-        "SELECT nom FROM employe ORDER BY id LIMIT 10 OFFSET 20;",
-        "Ignore les 20 premiers et affiche les 10 suivants (page 3)."
+        "SELECT nom\nFROM employe\nORDER BY id\nLIMIT 10\nOFFSET 20;",
+        "Pagination : affiche les 10 résultats de la 3e page (saute les 20 premiers)."
       ]
     ],
     "tip": "Dans ORDER BY, vous pouvez utiliser directement les alias définis dans le SELECT (car ORDER BY est exécuté après SELECT)."
@@ -1268,8 +1268,8 @@ const commands = [
     "options": [],
     "examples": [
       [
-        "SELECT departement_id, AVG(salaire) AS moy\nFROM employe\nWHERE statut = 'actif'\nGROUP BY departement_id\nHAVING AVG(salaire) > 2500\nORDER BY moy DESC\nLIMIT 5;",
-        "Requête complète respectant scrupuleusement l'ordre des clauses."
+        "SELECT departement_id,\n       AVG(salaire) AS moy\nFROM employe\nWHERE statut = 'actif'\nGROUP BY departement_id\nHAVING AVG(salaire) > 2500\nORDER BY moy DESC\nLIMIT 5;",
+        "Requête complète illustrant chaque étape dans l'ordre logique d'exécution."
       ]
     ],
     "warning": "Comme WHERE et HAVING sont exécutés AVANT SELECT, vous ne pouvez pas utiliser un alias créé avec AS dans WHERE ni dans HAVING. En revanche, vous pouvez l'utiliser dans ORDER BY."
@@ -1310,20 +1310,20 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT COUNT(*) AS total, COUNT(commission) AS avec_comm FROM employe;",
-        "Compare le nombre total d'employés et ceux qui touchent une commission."
+        "SELECT COUNT(*) AS total,\n       COUNT(commission) AS avec_comm\nFROM employe;",
+        "Compte les lignes totales vs celles où commission n'est pas NULL."
       ],
       [
-        "SELECT MIN(salaire), MAX(salaire), ROUND(AVG(salaire), 2) AS moyenne FROM employe;",
-        "Affiche le salaire min, max et moyen arrondi à 2 décimales."
+        "SELECT MIN(salaire),\n       MAX(salaire),\n       ROUND(AVG(salaire), 2) AS moyenne\nFROM employe;",
+        "Affiche le minimum, le maximum et la moyenne arrondie."
       ],
       [
-        "SELECT SUM(montant) FROM commande WHERE date_cmd >= '2026-01-01';",
-        "Chiffre d'affaires total depuis début 2026."
+        "SELECT SUM(montant)\nFROM commande\nWHERE date_cmd >= '2026-01-01';",
+        "Somme des ventes de l'année 2026."
       ],
       [
-        "SELECT STRING_AGG(nom, ', ' ORDER BY nom) FROM employe;",
-        "Renvoie tous les noms sur une seule ligne séparés par une virgule."
+        "SELECT STRING_AGG(nom, ', ' ORDER BY nom)\nFROM employe;",
+        "Concatène tous les noms d'employés séparés par une virgule."
       ]
     ],
     "tip": "Les fonctions d'agrégation ignorent automatiquement les valeurs NULL (sauf COUNT(*))."
@@ -1344,12 +1344,12 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT departement_id, COUNT(*) AS nb_emp, AVG(salaire) AS sal_moyen\nFROM employe\nGROUP BY departement_id;",
-        "Affiche l'effectif et le salaire moyen de chaque département."
+        "SELECT departement_id,\n       COUNT(*) AS nb_emp,\n       AVG(salaire) AS sal_moyen\nFROM employe\nGROUP BY departement_id;",
+        "Calcule le nombre d'employés et le salaire moyen par département."
       ],
       [
-        "SELECT departement_id, COUNT(*) AS nb_emp\nFROM employe\nWHERE salaire > 2000\nGROUP BY departement_id\nHAVING COUNT(*) >= 5;",
-        "Ne compte que les employés gagnant > 2000 (WHERE), et n'affiche que les départements qui en comptent au moins 5 (HAVING)."
+        "SELECT departement_id,\n       COUNT(*) AS nb_emp\nFROM employe\nWHERE salaire > 2000\nGROUP BY departement_id\nHAVING COUNT(*) >= 5;",
+        "Départements comptant au moins 5 employés rémunérés à plus de 2000 €."
       ]
     ],
     "warning": "Règle absolue : toute colonne présente dans le SELECT qui n'est pas à l'intérieur d'une fonction d'agrégation (COUNT, SUM, AVG...) DOIT obligatoirement figurer dans le GROUP BY."
@@ -1405,20 +1405,20 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT e.nom, d.libelle\nFROM employe e\nINNER JOIN departement d ON e.departement_id = d.id;",
-        "Affiche chaque employé avec le nom de son département (exclut les employés sans département)."
+        "SELECT e.nom, d.libelle\nFROM employe e\nINNER JOIN departement d\n  ON e.departement_id = d.id;",
+        "Affiche uniquement les employés rattachés à un département existant."
       ],
       [
-        "SELECT e.nom, d.libelle\nFROM employe e\nLEFT JOIN departement d ON e.departement_id = d.id;",
-        "Affiche TOUS les employés, même ceux qui n'ont pas de département."
+        "SELECT e.nom, d.libelle\nFROM employe e\nLEFT JOIN departement d\n  ON e.departement_id = d.id;",
+        "Garde TOUS les employés, même ceux sans département (NULL)."
       ],
       [
-        "SELECT d.libelle\nFROM departement d\nLEFT JOIN employe e ON d.id = e.departement_id\nWHERE e.id IS NULL;",
-        "Astuce anti-jointure : trouve les départements qui n'ont AUCUN employé."
+        "SELECT d.libelle\nFROM departement d\nLEFT JOIN employe e\n  ON d.id = e.departement_id\nWHERE e.id IS NULL;",
+        "Anti-jointure : trouve les départements vides sans aucun employé."
       ],
       [
-        "SELECT emp.nom AS employe, mgr.nom AS manager\nFROM employe emp\nLEFT JOIN employe mgr ON emp.manager_id = mgr.id;",
-        "Auto-jointure : affiche chaque employé et le nom de son chef."
+        "SELECT emp.nom AS employe,\n       mgr.nom AS manager\nFROM employe emp\nLEFT JOIN employe mgr\n  ON emp.manager_id = mgr.id;",
+        "Auto-jointure (self-join) : associe chaque employé au nom de son manager."
       ]
     ]
   },
@@ -1490,20 +1490,20 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT TO_CHAR(date_embauche, 'DD/MM/YYYY') AS date_fr FROM employe;",
-        "Affiche la date au format français 16/11/2026."
+        "SELECT TO_CHAR(date_embauche, 'DD/MM/YYYY')\n       AS date_fr\nFROM employe;",
+        "Formate une date en jour/mois/année."
       ],
       [
-        "SELECT nom, AGE(CURRENT_DATE, date_embauche) AS anciennete FROM employe;",
-        "Calcule l'ancienneté exacte (ex: 4 years 2 mons 10 days)."
+        "SELECT nom,\n       AGE(CURRENT_DATE, date_embauche)\n       AS anciennete\nFROM employe;",
+        "Renvoie l'intervalle exact (ex: '3 years 2 mons 15 days')."
       ],
       [
-        "SELECT nom FROM employe WHERE EXTRACT(YEAR FROM date_embauche) = 2024;",
-        "Employés embauchés en 2024."
+        "SELECT nom\nFROM employe\nWHERE EXTRACT(YEAR FROM date_embauche) = 2024;",
+        "Filtre sur l'année extraite de la date."
       ],
       [
         "SELECT CURRENT_DATE + INTERVAL '15 days';",
-        "Calcule la date dans 15 jours."
+        "Ajoute 15 jours à la date actuelle."
       ]
     ]
   },
@@ -1547,16 +1547,16 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT UPPER(nom) || ' ' || INITCAP(prenom) AS identite FROM employe;",
-        "Affiche par exemple 'DUPONT Jean'."
+        "SELECT UPPER(nom) || ' ' || INITCAP(prenom)\n       AS identite\nFROM employe;",
+        "Concaténation avec mise en majuscule et première lettre en majuscule."
       ],
       [
-        "SELECT SUBSTRING(code_postal FROM 1 FOR 2) AS departement FROM client;",
-        "Extrait les 2 premiers chiffres du code postal."
+        "SELECT SUBSTRING(code_postal FROM 1 FOR 2)\n       AS departement\nFROM client;",
+        "Extrait les 2 premiers caractères du code postal."
       ],
       [
-        "SELECT REPLACE(telephone, '.', ' ') FROM client;",
-        "Remplace les points par des espaces dans les numéros."
+        "SELECT REPLACE(telephone, '.', ' ')\nFROM client;",
+        "Remplace les points par des espaces dans un numéro."
       ]
     ]
   },
@@ -1566,38 +1566,26 @@ const commands = [
     "description": "Arrondis, remplacement des valeurs NULL, conversions de types et conditions IF/ELSE dans les requêtes.",
     "options": [
       [
-        "COALESCE(v1, v2, defaut)",
-        "Renvoie la première valeur NON NULL de la liste (idéal pour remplacer NULL par 0 ou 'Inconnu')."
+        "COALESCE(val1, val2, ...)",
+        "Renvoie la première valeur non NULL parmi les arguments."
       ],
       [
-        "NULLIF(a, b)",
-        "Renvoie NULL si a = b, sinon renvoie a (évite la division par zéro : `x / NULLIF(y, 0)`)."
+        "NULLIF(val1, val2)",
+        "Renvoie NULL si val1 = val2, sinon renvoie val1 (très utile pour éviter la division par zéro)."
       ],
       [
-        "ROUND(n, dec)",
-        "Arrondit à `dec` chiffres après la virgule."
-      ],
-      [
-        "CEIL(n) / FLOOR(n) / TRUNC(n)",
-        "Arrondi à l'entier supérieur / inférieur / troncature."
-      ],
-      [
-        "CAST(val AS type) ou val::type",
-        "Convertit une valeur dans un autre type (`'42'::INT`, `salaire::TEXT`)."
-      ],
-      [
-        "CASE WHEN ... THEN ... ELSE ... END",
-        "Permet de faire des conditions (if / else) directement dans un SELECT."
+        "CASE\n  WHEN cond THEN val\n  ELSE autre\nEND",
+        "Structure conditionnelle (équivalent d'un if / switch en SQL)."
       ]
     ],
     "examples": [
       [
-        "SELECT nom, salaire + COALESCE(commission, 0) AS revenu_total FROM employe;",
-        "Si commission est NULL, elle est remplacée par 0 pour ne pas fausser l'addition."
+        "SELECT nom,\n       salaire + COALESCE(commission, 0)\n       AS revenu_total\nFROM employe;",
+        "Remplace commission par 0 si elle est NULL pour éviter un calcul faussé."
       ],
       [
-        "SELECT nom, salaire,\n  CASE\n    WHEN salaire >= 4000 THEN 'Cadre sup'\n    WHEN salaire >= 2500 THEN ' Confirmé'\n    ELSE 'Junior'\n  END AS categorie\nFROM employe;",
-        "Crée une colonne catégorielle selon le niveau de salaire."
+        "SELECT nom, salaire,\n  CASE\n    WHEN salaire >= 4000 THEN 'Cadre sup'\n    WHEN salaire >= 2500 THEN 'Confirmé'\n    ELSE 'Junior'\n  END AS categorie\nFROM employe;",
+        "Attribue une catégorie textuelle selon la tranche de salaire."
       ]
     ],
     "warning": "En SQL, `3000 + NULL` donne `NULL` ! Utilisez toujours `COALESCE(colonne, 0)` lorsque vous additionnez des colonnes pouvant contenir des NULL."
@@ -1608,30 +1596,30 @@ const commands = [
     "description": "Imbriquer une requête dans une autre ou structurer une requête complexe avec des tables temporaires nommées.",
     "options": [
       [
-        "WHERE col IN (SELECT ...)",
-        "Compare une colonne à une liste de valeurs renvoyée par une sous-requête."
+        "(SELECT ...)",
+        "Sous-requête scalaire (doit renvoyer une seule colonne et une seule ligne)."
       ],
       [
-        "WHERE col > ALL / ANY (SELECT ...)",
-        "Compare à toutes les valeurs (ALL) ou à au moins une valeur (ANY) de la sous-requête."
+        "IN / NOT IN\n  (SELECT ...)",
+        "Vérifie l'appartenance à une liste retournée par une sous-requête."
       ],
       [
-        "WHERE EXISTS (SELECT 1 ...)",
-        "Renvoie vrai si la sous-requête retourne au moins une ligne."
+        "WHERE col > ALL / ANY\n  (SELECT ...)",
+        "Compare à toutes (ALL) ou au moins une (ANY) des valeurs de la sous-requête."
       ],
       [
-        "WITH nom AS (SELECT ...)",
-        "CTE (Common Table Expression) : définit une table temporaire lisible utilisable juste après."
+        "WITH nom_cte AS (\n  SELECT ...\n)",
+        "Common Table Expression : crée une table temporaire nommée et lisible."
       ]
     ],
     "examples": [
       [
-        "SELECT nom, salaire FROM employe\nWHERE salaire > (SELECT AVG(salaire) FROM employe);",
-        "Affiche les employés qui gagnent plus que la moyenne de l'entreprise."
+        "SELECT nom, salaire\nFROM employe\nWHERE salaire > (\n  SELECT AVG(salaire)\n  FROM employe\n);",
+        "Sous-requête : trouve les employés payés au-dessus de la moyenne générale."
       ],
       [
-        "WITH moy_dept AS (\n  SELECT departement_id, AVG(salaire) AS moy\n  FROM employe\n  GROUP BY departement_id\n)\nSELECT e.nom, e.salaire, m.moy\nFROM employe e\nJOIN moy_dept m ON e.departement_id = m.departement_id\nWHERE e.salaire > m.moy;",
-        "Trouve les employés qui gagnent plus que la moyenne de leur propre département."
+        "WITH moy_dept AS (\n  SELECT departement_id,\n         AVG(salaire) AS moy\n  FROM employe\n  GROUP BY departement_id\n)\nSELECT e.nom, e.salaire, m.moy\nFROM employe e\nJOIN moy_dept m\n  ON e.departement_id = m.departement_id\nWHERE e.salaire > m.moy;",
+        "CTE (WITH) : compare le salaire de chaque employé à la moyenne de son propre département."
       ]
     ],
     "warning": "Piège : `WHERE col NOT IN (SELECT ...)` ne renvoie AUCUNE ligne si la sous-requête contient ne serait-ce qu'une seule valeur `NULL`. Utilisez `NOT EXISTS` ou filtrez `WHERE x IS NOT NULL` dans la sous-requête."
@@ -1660,12 +1648,12 @@ const commands = [
     ],
     "examples": [
       [
-        "SELECT nom, email FROM client_actuel\nUNION\nSELECT nom, email FROM ancien_client;",
-        "Liste unifiée sans doublon de tous les clients."
+        "SELECT nom, email\nFROM client\nUNION\nSELECT nom, email\nFROM fournisseur;",
+        "Fusionne les listes en supprimant les doublons (utilisez UNION ALL pour garder les doublons)."
       ],
       [
-        "SELECT id_produit FROM produit\nEXCEPT\nSELECT DISTINCT id_produit FROM ligne_commande;",
-        "Trouve les produits qui n'ont jamais été commandés."
+        "SELECT id_produit\nFROM produit\nEXCEPT\nSELECT DISTINCT id_produit\nFROM ligne_commande;",
+        "Trouve les produits du catalogue qui n'ont jamais été commandés."
       ]
     ]
   },
@@ -1675,41 +1663,33 @@ const commands = [
     "description": "Ajoute, met à jour ou supprime des lignes dans une table.",
     "options": [
       [
-        "INSERT INTO t (c1, c2) VALUES (...)",
-        "Insère une ou plusieurs lignes nouvelles."
+        "INSERT INTO t (c1, c2)\nVALUES (...)",
+        "Insère une ou plusieurs nouvelles lignes."
       ],
       [
-        "INSERT INTO t SELECT ...",
-        "Insère dans une table le résultat d'une requête SELECT."
+        "UPDATE t\nSET c1 = val\nWHERE ...",
+        "Met à jour des colonnes selon une condition (ATTENTION : sans WHERE, toute la table est modifiée !)."
       ],
       [
-        "UPDATE t SET c1 = val WHERE ...",
-        "Modifie la valeur des colonnes pour les lignes filtrées."
+        "DELETE FROM t\nWHERE ...",
+        "Supprime les lignes ciblées (sans WHERE, vide toute la table)."
       ],
       [
-        "DELETE FROM t WHERE ...",
-        "Supprime les lignes correspondant au filtre."
-      ],
-      [
-        "TRUNCATE TABLE t",
-        "Vide instantanément toute la table."
-      ],
-      [
-        "RETURNING *",
-        "Spécificité PostgreSQL : affiche les lignes qui viennent d'être insérées, modifiées ou supprimées."
+        "RETURNING col",
+        "Spécifique PostgreSQL : renvoie immédiatement les colonnes insérées ou modifiées (ex: id généré)."
       ]
     ],
     "examples": [
       [
-        "INSERT INTO employe (nom, prenom, salaire)\nVALUES ('Martin', 'Alice', 3200), ('Bernard', 'Luc', 2800)\nRETURNING id, nom;",
-        "Insère 2 employés d'un coup et renvoie leurs ID générés."
+        "INSERT INTO employe (nom, prenom, salaire)\nVALUES ('Martin', 'Alice', 3200),\n       ('Bernard', 'Luc', 2800)\nRETURNING id, nom;",
+        "Insère 2 employés d'un coup et retourne leurs identifiants auto-générés."
       ],
       [
-        "UPDATE employe\nSET salaire = salaire * 1.05\nWHERE departement_id = 3;",
-        "Augmente de 5 % les salaires du département 3."
+        "UPDATE employe\nSET salaire = salaire * 1.05\nWHERE departement_id = 10;",
+        "Augmente de 5 % le salaire de tous les employés du département 10."
       ],
       [
-        "DELETE FROM employe WHERE date_depart < '2020-01-01';",
+        "DELETE FROM employe\nWHERE date_depart < '2020-01-01';",
         "Supprime les anciens employés partis avant 2020."
       ]
     ],
@@ -1778,20 +1758,20 @@ const commands = [
     ],
     "examples": [
       [
-        "CREATE TABLE employe (\n  id SERIAL PRIMARY KEY,\n  nom VARCHAR(50) NOT NULL,\n  email VARCHAR(100) UNIQUE,\n  salaire NUMERIC(10,2) DEFAULT 2000 CHECK (salaire > 0),\n  departement_id INT REFERENCES departement(id) ON DELETE SET NULL\n);",
-        "Création d'une table complète avec clés et contraintes."
+        "CREATE TABLE employe (\n  id SERIAL PRIMARY KEY,\n  nom VARCHAR(50) NOT NULL,\n  email VARCHAR(100) UNIQUE,\n  salaire NUMERIC(10,2) DEFAULT 2000\n    CHECK (salaire > 0),\n  departement_id INT\n    REFERENCES departement(id) ON DELETE SET NULL\n);",
+        "Crée une table complète avec clé primaire, contraintes NOT NULL, UNIQUE, CHECK et clé étrangère."
       ],
       [
-        "ALTER TABLE employe ADD COLUMN telephone VARCHAR(20);",
-        "Ajoute une nouvelle colonne à la table."
+        "ALTER TABLE employe\nADD COLUMN telephone VARCHAR(20);",
+        "Ajoute une nouvelle colonne telephone à la table existante."
       ],
       [
-        "ALTER TABLE employe ALTER COLUMN salaire SET NOT NULL;",
-        "Ajoute une contrainte NOT NULL sur une colonne existante."
+        "ALTER TABLE employe\nALTER COLUMN salaire SET NOT NULL;",
+        "Ajoute une contrainte NOT NULL sur la colonne salaire."
       ],
       [
         "DROP TABLE IF EXISTS employe CASCADE;",
-        "Supprime la table et ses dépendances."
+        "Supprime la table employe ainsi que les vues et contraintes associées."
       ]
     ]
   },
@@ -1801,34 +1781,38 @@ const commands = [
     "description": "Sauvegarder des requêtes sous forme de vues, accélérer les recherches et sécuriser les modifications.",
     "options": [
       [
-        "CREATE OR REPLACE VIEW v AS ...",
-        "Crée une table virtuelle basée sur une requête SELECT."
+        "CREATE OR REPLACE VIEW v AS\nSELECT ...",
+        "Crée ou met à jour une vue (requête enregistrée réutilisable comme une table)."
       ],
       [
-        "CREATE INDEX idx ON t(col)",
-        "Crée un index pour accélérer les recherches (WHERE / JOIN) sur cette colonne."
+        "CREATE INDEX idx\nON t(col)",
+        "Accélère considérablement les recherches et filtres WHERE sur la colonne."
       ],
       [
         "BEGIN (ou START TRANSACTION)",
-        "Démarre une transaction (bloc d'opérations atomique)."
+        "Démarre un bloc transactionnel sécurisé."
       ],
       [
         "COMMIT",
-        "Valide définitivement toutes les modifications de la transaction."
+        "Valide définitivement toutes les opérations de la transaction."
       ],
       [
         "ROLLBACK",
-        "Annule toutes les modifications effectuées depuis le BEGIN."
+        "Annule toutes les modifications depuis le début de la transaction en cas d'erreur."
       ]
     ],
     "examples": [
       [
-        "CREATE OR REPLACE VIEW v_emp_actifs AS\nSELECT id, nom, salaire FROM employe WHERE date_depart IS NULL;",
-        "Crée une vue réutilisable dans un SELECT comme une table normale."
+        "CREATE OR REPLACE VIEW v_emp_actifs AS\nSELECT id, nom, salaire\nFROM employe\nWHERE date_depart IS NULL;",
+        "Vue listant les employés en poste (évite de réécrire le filtre WHERE à chaque fois)."
       ],
       [
-        "BEGIN;\nUPDATE compte SET solde = solde - 100 WHERE id = 1;\nUPDATE compte SET solde = solde + 100 WHERE id = 2;\nCOMMIT;",
-        "Transaction bancaire : soit les deux UPDATE réussissent, soit aucun (avec ROLLBACK)."
+        "CREATE INDEX idx_emp_dept\nON employe (departement_id);",
+        "Crée un index B-tree pour accélérer les jointures sur departement_id."
+      ],
+      [
+        "BEGIN;\n\nUPDATE compte\nSET solde = solde - 100\nWHERE id = 1;\n\nUPDATE compte\nSET solde = solde + 100\nWHERE id = 2;\n\nCOMMIT;",
+        "Virement bancaire atomique : si une étape échoue, rien n'est débité ni crédité."
       ]
     ]
   },

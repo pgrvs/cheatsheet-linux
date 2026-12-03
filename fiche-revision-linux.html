@@ -1593,6 +1593,144 @@ const commands = [
     ]
   },
   {
+    "name": "Expressions régulières (Regex)",
+    "category": "Recherche",
+    "description": "Langage de motifs pour rechercher, valider ou extraire du texte (grep -E, sed -E, awk, et test Bash =~). À ne pas confondre avec les méta-caractères (globbing) du shell.",
+    "tables": [
+      {
+        "caption": "Ancres, caractères et classes",
+        "headers": [
+          "Motif",
+          "Signification",
+          "Exemple"
+        ],
+        "rows": [
+          [
+            "^",
+            "Début de ligne (ou négation dans [^...])",
+            "^root"
+          ],
+          [
+            "$",
+            "Fin de ligne",
+            "\\.log$"
+          ],
+          [
+            ".",
+            "N'importe quel caractère unique (sauf \\n)",
+            "a.c"
+          ],
+          [
+            "\\",
+            "Échappe un caractère spécial (rend littéral)",
+            "\\. ou \\$"
+          ],
+          [
+            "[abc]",
+            "Un caractère parmi a, b ou c (intervalles [a-z], [0-9])",
+            "[0-9]"
+          ],
+          [
+            "[^abc]",
+            "Tout caractère SAUF ceux listés",
+            "[^0-9]"
+          ],
+          [
+            "[[:digit:]]",
+            "Classes POSIX : [:digit:], [:alpha:], [:alnum:], [:space:]",
+            "[[:alpha:]]+"
+          ]
+        ]
+      },
+      {
+        "caption": "Quantificateurs et groupements (ERE : grep -E, [[ =~ ]])",
+        "headers": [
+          "Motif",
+          "Signification",
+          "Exemple"
+        ],
+        "rows": [
+          [
+            "*",
+            "0 ou plusieurs fois l'élément précédent",
+            "[0-9]*"
+          ],
+          [
+            "+",
+            "1 ou plusieurs fois l'élément précédent",
+            "[0-9]+"
+          ],
+          [
+            "?",
+            "0 ou 1 fois (élément optionnel)",
+            "-?[0-9]+"
+          ],
+          [
+            "{n}",
+            "Exactement n fois",
+            "[0-9]{4}"
+          ],
+          [
+            "{n,m}",
+            "Entre n et m fois ({n,} = au moins n fois)",
+            "[a-z]{2,4}"
+          ],
+          [
+            "(a|b)",
+            "Groupement et alternative (a OU b)",
+            "\\.(jpg|png)$"
+          ]
+        ]
+      }
+    ],
+    "options": [
+      [
+        "grep -E 'motif'",
+        "Active les regex étendues (ERE) : +, ?, |, (), {} s'utilisent directement sans antislash."
+      ],
+      [
+        "grep 'motif'",
+        "Mode basique (BRE) par défaut : +, ?, |, (), {} nécessitent un \\ devant (ex: \\+)."
+      ],
+      [
+        "[[ \"$var\" =~ motif ]]",
+        "Teste une regex étendue (ERE) en Bash (sans guillemets autour du motif)."
+      ],
+      [
+        "${BASH_REMATCH[1]}",
+        "Contient le texte capturé par le 1er groupe (...) lors du dernier test [[ =~ ]] réussi."
+      ],
+      [
+        "\\b ou \\< \\>",
+        "Limites de mot (word boundary) pour éviter de valider une sous-chaîne d'un mot plus long."
+      ]
+    ],
+    "examples": [
+      [
+        "# Lignes contenant une IPv4 en début de ligne\ngrep -E '^[0-9]{1,3}(\\.[0-9]{1,3}){3}' access.log",
+        "Recherche 4 blocs de 1 à 3 chiffres séparés par des points littéraux (\\.) dès le début (^)."
+      ],
+      [
+        "# Utilisateurs de /etc/passwd avec shell bash ou sh\ngrep -E ':/bin/(ba)?sh$' /etc/passwd",
+        "Combine ? (ba optionnel) et $ (fin de ligne) pour trouver /bin/bash et /bin/sh."
+      ],
+      [
+        "# Ignorer les lignes vides et commentaires (#)\ngrep -Ev '^(#|$|[[:space:]]*$)' /etc/ssh/sshd_config",
+        "L'option -v inverse la correspondance pour n'afficher que les directives actives."
+      ],
+      [
+        "# Test et capture en Bash avec [[ =~ ]]\nmotif='^([a-z0-9_-]+)@([a-z0-9.-]+)$'\nif [[ \"$email\" =~ $motif ]]\nthen\n    echo \"Utilisateur : ${BASH_REMATCH[1]}\"\n    echo \"Domaine     : ${BASH_REMATCH[2]}\"\nfi",
+        "Placez la regex dans une variable (non quotée dans [[ =~ ]]) et récupérez chaque groupe via BASH_REMATCH."
+      ],
+      [
+        "# Nettoyage des espaces début/fin avec sed -E\nsed -E 's/^[[:space:]]+|[[:space:]]+$//g' fichier.txt",
+        "L'option -E de sed active les regex étendues (+ et | sans échappement)."
+      ]
+    ],
+    "tip": "Différence clé avec le shell : dans 'ls *.txt', * est un méta-caractère (globbing) qui signifie « n'importe quelle suite ». En regex, * veut dire « 0 ou plusieurs fois l'élément d'avant » : « n'importe quoi » s'écrit donc « .* ».",
+    "warning": "Dans [[ \"$var\" =~ motif ]], ne mettez JAMAIS le motif entre guillemets ([[ \"$x\" =~ \"^[0-9]+$\" ]] échoue car Bash cherche les caractères littéraux ^ et $). Laissez le motif nu ou dans une variable sans guillemets : [[ \"$x\" =~ $motif ]]."
+  },
+  {
     "name": "find",
     "category": "Recherche",
     "description": "Recherche des fichiers selon des critères.",
@@ -4533,6 +4671,10 @@ const commands = [
         "Lecture ligne par ligne standard d'un fichier en préservant les espaces et les antislashs."
       ],
       [
+        "while IFS=':' read -r var1 var2 ...\ndo\n    instructions\ndone < fichier",
+        "Découpe chaque ligne selon le séparateur ':' (sans modifier IFS pour le reste du script) et range chaque champ dans une variable nommée."
+      ],
+      [
         "while read -d';' -r elem\ndo\n    instructions\ndone < <(commande 2>/dev/null)",
         "Découpage avec délimiteur personnalisé (-d';') et substitution de processus."
       ],
@@ -4549,6 +4691,10 @@ const commands = [
       [
         "# Lecture ligne à ligne robuste d'un fichier avec fin de ligne propre\nwhile IFS= read -r ligne || [[ -n \"$ligne\" ]]\ndo\n    echo \"Ligne : $ligne\"\ndone < \"mon_fichier.txt\"",
         "Lit un fichier texte ligne par ligne, même si la dernière ligne n'a pas de saut de ligne final."
+      ],
+      [
+        "# Parcours de /etc/passwd ligne par ligne (7 champs séparés par :)\nwhile IFS=':' read -r login mdp uid gid info home shell\ndo\n    echo \"$login (UID=$uid, GID=$gid) -> $home [$shell]\"\ndone < /etc/passwd",
+        "Lit /etc/passwd ligne par ligne avec IFS=':' et affecte chaque champ à une variable dédiée (login, mot de passe, UID, GID, description, dossier personnel, shell)."
       ],
       [
         "# Compteur avec while\ncompteur=1\nwhile [[ $compteur -le 5 ]]\ndo\n    echo \"Tentative $compteur\"\n    ((compteur++))\ndone",
@@ -4640,7 +4786,8 @@ const commandKinds = {
   "Scripts Bash : Boucle while et lecture de flux": "syntaxe",
   "Crontab : Syntaxe et Planification": "syntaxe",
   "Scripts Bash : Fonctions": "syntaxe",
-  "Scripts Bash : Vérifications et validation d'arguments": "syntaxe"
+  "Scripts Bash : Vérifications et validation d'arguments": "syntaxe",
+  "Expressions régulières (Regex)": "syntaxe"
 };
 const kindHints = {
   "interne": "Commande interne au shell : aide avec help nom, ou man bash.",
@@ -5176,7 +5323,16 @@ const searchAliases = {
     "< <(",
     "point virgule",
     "tant que",
-    "2>/dev/null"
+    "2>/dev/null",
+    "passwd",
+    "/etc/passwd",
+    "ifs",
+    "champs",
+    "separateur",
+    "colonnes",
+    "login",
+    "uid",
+    "gid"
   ],
   "Crontab : Syntaxe et Planification": [
     "cron",
@@ -5219,6 +5375,27 @@ const searchAliases = {
     "-r",
     "-x",
     "=~"
+  ],
+  "Expressions régulières (Regex)": [
+    "regex",
+    "regexp",
+    "expression reguliere",
+    "expressions regulieres",
+    "motif",
+    "pattern",
+    "=~",
+    "bash_rematch",
+    "grep -e",
+    "sed -e",
+    "ere",
+    "bre",
+    "ancres",
+    "quantificateur",
+    "classes posix",
+    "chiffre",
+    "entier",
+    "validation",
+    "capture"
   ]
 };
 
